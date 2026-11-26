@@ -2,6 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import data from './catalog.json' with { type: 'json' };
 import { createPodarkusLocal } from './catalog-engine.js';
 import { createHandler } from './service.js';
+import { demoLogin, verifyDemoToken } from './demo.js';
 
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
 export async function verifyFirebaseToken(token, projectId, keySet = keys) {
@@ -14,5 +15,5 @@ export async function verifyFirebaseToken(token, projectId, keySet = keys) {
       typeof payload.auth_time !== 'number' || payload.auth_time < 0 || payload.auth_time > Date.now() / 1000 + 30) throw Error('Invalid identity');
   return { sub: payload.sub };
 }
-const handler = createHandler({ catalogue: createPodarkusLocal(data, true), verifyToken: verifyFirebaseToken });
-export default { fetch: handler };
+const handler = createHandler({ catalogue: createPodarkusLocal(data, true), verifyToken: (token,projectId,env) => token.startsWith('demo.') ? verifyDemoToken(token,env) : verifyFirebaseToken(token,projectId) });
+export default { fetch: (request,env) => new URL(request.url).pathname === '/demo-login' ? demoLogin(request,env) : handler(request,env) };

@@ -32,5 +32,15 @@
     <div class="account-actions"><button class="button" type="button" id="account-gifts">Подобрать подарок ↗</button><button class="button outline" type="button" id="logout-button">Выйти</button></div>
     <p class="auth-note">Вход сохраняется в этой вкладке до её закрытия. Анкета и история подборов к аккаунту пока не привязаны.</p>
   </div>
+  <section class="demo-access ai-panel" aria-label="Тестовый вход по коду">
+    <h3>Тестовый вход по коду</h3>
+    <p>Есть временный код? Введите четыре символа, чтобы проверить ИИ без регистрации.</p>
+    <form id="demo-form"><fieldset class="auth-fields"><legend class="visually-hidden">Код тестового доступа</legend>
+      <label class="field">Код доступа<input name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="4" maxlength="4" pattern="[A-Za-z2-9]{4}" placeholder="4 символа" required></label>
+      <button class="button" type="submit">Войти по коду</button>
+    </fieldset></form>
+    <p id="demo-status" role="status" aria-live="polite"></p>
+    <button class="button outline" type="button" id="demo-logout" hidden>Завершить тестовый вход</button>
+  </section>
   <p class="auth-status" id="auth-status" role="status" aria-live="polite" aria-atomic="true">Подключаем сервис аккаунтов… Если загрузка не завершится, обновите страницу. Подбор подарков доступен без входа.</p>
 </dialog>

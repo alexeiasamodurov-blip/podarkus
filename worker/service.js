@@ -92,7 +92,7 @@ export function createHandler({ catalogue, verifyToken }) {
     const bearer = request.headers.get('Authorization') || '';
     if (!/^Bearer [A-Za-z0-9_.-]{50,8000}$/.test(bearer)) return response({ error: 'sign_in_required' }, 401);
     let identity;
-    try { identity = await verifyToken(bearer.slice(7), env.FIREBASE_PROJECT_ID); }
+    try { identity = await verifyToken(bearer.slice(7), env.FIREBASE_PROJECT_ID, env); }
     catch { return response({ error: 'sign_in_required' }, 401); }
     if (!request.headers.get('content-type')?.startsWith('application/json')) return response({ error: 'invalid_answers' }, 400);
     let answers, clarification, data, candidates, aiFirst;

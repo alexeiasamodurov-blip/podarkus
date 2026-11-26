@@ -14,6 +14,10 @@
     "name": "USER_LIMIT",
     "namespace_id": "2026102901",
     "simple": { "limit": 3, "period": 60 }
+  }, {
+    "name": "DEMO_LIMIT",
+    "namespace_id": "2026112701",
+    "simple": { "limit": 3, "period": 60 }
   }],
   "observability": { "enabled": false }
 }

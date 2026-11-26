@@ -43,6 +43,7 @@ export function mountAuth(doc) {
   const confirmation = fields.namedItem('confirmation');
   let provider = null, user = null, mode = 'login', busy = false;
   let verifyAgainAt = 0;
+  let demoActive = false;
 
   function message(text = '', error = false) {
     status.textContent = text;
@@ -57,12 +58,13 @@ export function mountAuth(doc) {
   }
   function render() {
     const registration = mode === 'register', reset = mode === 'reset';
-    form.hidden = Boolean(user);
+    form.hidden = Boolean(user) || demoActive;
     $('#account-profile').hidden = !user;
-    $('#auth-tabs').hidden = Boolean(user);
-    trigger.textContent = user ? 'Мой профиль' : 'Войти';
+    $('#auth-tabs').hidden = Boolean(user) || demoActive;
+    trigger.textContent = user ? 'Мой профиль' : demoActive ? 'Тестовый вход' : 'Войти';
     $('#auth-title').textContent = user ? 'Ваш профиль' : reset ? 'Вернём доступ' : registration ? 'Добро пожаловать!' : 'С возвращением!';
     $('#auth-description').textContent = user ? 'Ваш аккаунт в Podarkus. Подберём что-нибудь особенное?' : reset ? 'Укажите email вашего аккаунта — отправим ссылку для смены пароля.' : registration ? 'Регистрация бесплатна. После создания аккаунта отправим письмо со ссылкой подтверждения почты. Цифровой код вводить не нужно.' : 'Подбор подарков доступен и без входа. Регистрация бесплатна.';
+    if (demoActive && !user) { $('#auth-title').textContent='Тестовый доступ'; $('#auth-description').textContent='Временный доступ к подбору подарков. Почта и пароль не нужны.'; }
     form.querySelectorAll('[data-registration]').forEach(node => {
       node.hidden = !registration;
       node.querySelector('input').disabled = !registration;
@@ -88,6 +90,7 @@ export function mountAuth(doc) {
     }
     fieldset.disabled = busy || !provider;
     dialog.querySelectorAll('button:not(.close-dialog)').forEach(button => {
+      if (button.closest('.demo-access')) return;
       button.disabled = busy || (!provider && !button.hasAttribute('data-auth-mode'));
     });
     form.setAttribute('aria-busy', String(busy));
@@ -105,6 +108,10 @@ export function mountAuth(doc) {
   }
 
   trigger.addEventListener('click', () => { if (!busy) setMode('login'); });
+  doc.addEventListener('podarkus-demo-session', event => {
+    demoActive = Boolean(event.detail?.active); render();
+    if (demoActive && !user) { $('#auth-title').textContent='Тестовый доступ'; $('#auth-description').textContent='Временный доступ к подбору подарков. Почта и пароль не нужны.'; }
+  });
   tabs.forEach(tab => tab.addEventListener('click', () => { if (!busy) setMode(tab.dataset.authMode); }));
   $('#forgot-password').addEventListener('click', () => setMode('reset'));
   $('#back-to-login').addEventListener('click', () => setMode('login'));
