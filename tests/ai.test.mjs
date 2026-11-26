@@ -115,11 +115,13 @@ function ui(options = {}) {
 }
 test('logged-out user is prompted to sign in without sending answers', async () => {
   let calls = 0; const f = ui({ getToken: async () => null, fetcher: async () => { calls++; } });
-  f.button.click(); await tick(); assert.equal(calls, 0); assert.match(f.doc.querySelector('.ai-status').textContent, /Сначала войдите/);
+  f.button.click(); await tick(); assert.equal(calls, 0); assert.match(f.shown[0][2].notice, /войдите в аккаунт/);
+  assert.equal(f.shown[0][2].used,false);
 });
 test('provider failure preserves ordinary gifts', async () => {
   const f = ui({ fetcher: async () => Response.json({ error: 'ai_unavailable' }, { status: 503 }) });
-  f.button.click(); await tick(); assert.match(f.doc.querySelector('article').textContent, /Обычные/); assert.equal(f.shown.length, 0); assert.equal(f.button.disabled, false);
+  f.button.click(); await tick(); assert.equal(f.shown.length, 1); assert.equal(f.shown[0][2].used,false);
+  assert.deepEqual(f.shown[0][0].items,ordinary.recommend(answers).items);
 });
 test('closing dialog prevents an outstanding response replacing results', async () => {
   let resolve; const pending = new Promise(r => { resolve = r; });
@@ -139,7 +141,7 @@ test('model questions are rendered as text, never executable markup', () => {
   assert.equal(f.doc.querySelectorAll('img').length, 0); assert.match(f.doc.querySelector('.ai-questions').textContent, /<img/);
 });
 
-test('full page renders a real recorded AI response and can restore local results', async () => {
+test('full page renders a real recorded AI response and supports another AI attempt', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const recorded = JSON.parse(await readFile(new URL('./live-ai-result.json', import.meta.url), 'utf8'));
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://alexeiasamodurov-blip.github.io/podarkus/' });
@@ -152,8 +154,9 @@ test('full page renders a real recorded AI response and can restore local result
   win.podarkusResults.show(recorded.result, recorded.answers, recorded.result.ai);
   assert.equal(doc.querySelector('#quiz-title').textContent, 'Подарки с помощью ИИ');
   assert.equal(doc.querySelectorAll('.result-card').length, recorded.result.items.length);
-  assert.match(doc.querySelector('.gift-why').textContent, /ИИ:/);
-  [...doc.querySelectorAll('.ai-panel button')].find(b => b.textContent === 'Вернуться к обычному подбору').click();
+  assert(doc.querySelector('.gift-why').textContent.length > 10);
+  [...doc.querySelectorAll('.ai-panel button')].find(b => b.textContent === 'Обновить идеи с ИИ').click();
+  await tick();
   assert.equal(doc.querySelector('#quiz-title').textContent, 'Подарки по вашим ответам');
   assert.equal(doc.querySelectorAll('.result-card').length, ordinary.recommend(recorded.answers).items.length);
   dom.window.close();

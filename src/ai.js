@@ -1,5 +1,5 @@
 import { mountAi } from './ai-ui.js';
-mountAi({
+window.podarkusAi = mountAi({
   doc: document, endpoint: PODARKUS_AI_ENDPOINT,
   getToken: () => window.podarkusIdentity?.getToken() ?? null,
   showResults: (data, answers, ai) => window.podarkusResults.show(data, answers, ai),
