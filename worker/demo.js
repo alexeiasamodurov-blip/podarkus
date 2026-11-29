@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose';
+import { isAllowedOrigin } from './origins.js';
 const encoder = new TextEncoder();
 const subject = 'demo:gift-preview';
 export function demoDeadline(env) {
@@ -16,8 +17,9 @@ export async function verifyDemoToken(token, env) {
 export async function demoLogin(request, env) {
   const headers = {'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
   const reply = (value,status=200) => Response.json(value,{status,headers});
-  if (request.headers.get('Origin') !== env.ALLOWED_ORIGIN) return reply({error:'origin_not_allowed'},403);
-  headers['Access-Control-Allow-Origin']=env.ALLOWED_ORIGIN;
+  const origin = request.headers.get('Origin');
+  if (!isAllowedOrigin(origin, env)) return reply({error:'origin_not_allowed'},403);
+  headers['Access-Control-Allow-Origin']=origin;
   if(request.method==='OPTIONS') return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
   if(request.method!=='POST') return reply({error:'method_not_allowed'},405);
   const deadline=demoDeadline(env);

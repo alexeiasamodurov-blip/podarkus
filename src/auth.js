@@ -14,7 +14,7 @@ try {
   const auth = initializeAuth(app, { persistence: browserSessionPersistence });
   auth.languageCode = 'ru';
   // Email links always return to the authorized public site, including from a local preview.
-  const actions = { url: 'https://alexeiasamodurov-blip.github.io/podarkus/' };
+  const actions = { url: 'https://thepodarkus.pages.dev/' };
   const provider = {
     async register(email, password, name) {
       const { user } = await createUserWithEmailAndPassword(auth, email, password);

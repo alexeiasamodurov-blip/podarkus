@@ -8,6 +8,7 @@
   "ai": { "binding": "AI" },
   "vars": {
     "ALLOWED_ORIGIN": "https://alexeiasamodurov-blip.github.io",
+    "ADDITIONAL_ORIGIN": "https://thepodarkus.pages.dev",
     "FIREBASE_PROJECT_ID": "podarkus-1b631"
   },
   "ratelimits": [{

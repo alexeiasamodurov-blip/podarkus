@@ -1,4 +1,5 @@
 import { GENERATE_SYSTEM, parseGenerated, withSupplements } from './generation.js';
+import { isAllowedOrigin } from './origins.js';
 export const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const MAX_BODY = 16000;
 const SYSTEM = `Ты помощник по выбору подарков Podarkus. Пиши по-русски. /no_think
@@ -79,11 +80,11 @@ export function createHandler({ catalogue, verifyToken }) {
   return async function handle(request, env) {
     const origin = request.headers.get('Origin');
     const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff' };
-    if (origin === env.ALLOWED_ORIGIN) headers['Access-Control-Allow-Origin'] = origin;
+    if (isAllowedOrigin(origin, env)) headers['Access-Control-Allow-Origin'] = origin;
     const response = (data, status = 200) => Response.json(data, { status, headers });
     const path = new URL(request.url).pathname;
     if (path === '/health' && request.method === 'GET') return response({ ok: true, service: 'podarkus-ai', model: MODEL, mode:'ai-first' });
-    if (origin !== env.ALLOWED_ORIGIN) return response({ error: 'origin_not_allowed' }, 403);
+    if (!isAllowedOrigin(origin, env)) return response({ error: 'origin_not_allowed' }, 403);
     if (path !== '/recommend') return response({ error: 'not_found' }, 404);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
       ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '600'

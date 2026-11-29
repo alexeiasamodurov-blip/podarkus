@@ -6,3 +6,4 @@ service-account*.json
 .dev.vars*
 worker/.wrangler/
 worker/build/
+pages-dist/
