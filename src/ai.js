@@ -4,6 +4,5 @@ const demo = mountDemo({doc:document,endpoint:PODARKUS_AI_ENDPOINT,storage:sessi
 window.podarkusAi = mountAi({
   doc: document, endpoint: PODARKUS_AI_ENDPOINT,
   getToken: async () => (await window.podarkusIdentity?.getToken()) || demo.getToken(),
-  showResults: (data, answers, ai) => window.podarkusResults.show(data, answers, ai),
-  localResults: answers => window.podarkusResults.local(answers)
+  showResults: (data, answers, ai) => window.podarkusResults.show(data, answers, ai)
 });

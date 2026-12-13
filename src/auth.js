@@ -37,7 +37,7 @@ try {
   controller.connect(provider, auth.currentUser);
   onAuthStateChanged(auth, user => controller.setUser(user));
 } catch {
-  controller.unavailable('Не удалось подключиться к сервису аккаунтов. Проверьте соединение и обновите страницу. Подбор подарков доступен без входа.');
+  controller.unavailable('Не удалось подключиться к сервису аккаунтов. Проверьте соединение и обновите страницу.');
 }
 }
 void start();

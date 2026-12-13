@@ -63,7 +63,7 @@ export function mountAuth(doc) {
     $('#auth-tabs').hidden = Boolean(user) || demoActive;
     trigger.textContent = user ? 'Мой профиль' : demoActive ? 'Тестовый вход' : 'Войти';
     $('#auth-title').textContent = user ? 'Ваш профиль' : reset ? 'Вернём доступ' : registration ? 'Добро пожаловать!' : 'С возвращением!';
-    $('#auth-description').textContent = user ? 'Ваш аккаунт в Podarkus. Подберём что-нибудь особенное?' : reset ? 'Укажите email вашего аккаунта — отправим ссылку для смены пароля.' : registration ? 'Регистрация бесплатна. После создания аккаунта отправим письмо со ссылкой подтверждения почты. Цифровой код вводить не нужно.' : 'Подбор подарков доступен и без входа. Регистрация бесплатна.';
+    $('#auth-description').textContent = user ? 'Ваш аккаунт в Podarkus. Подберём что-нибудь особенное?' : reset ? 'Укажите email вашего аккаунта — отправим ссылку для смены пароля.' : registration ? 'Регистрация бесплатна. После создания аккаунта отправим письмо со ссылкой подтверждения почты. Цифровой код вводить не нужно.' : 'Войдите, чтобы получить идеи от ИИ. Регистрация бесплатна.';
     if (demoActive && !user) { $('#auth-title').textContent='Тестовый доступ'; $('#auth-description').textContent='Временный доступ к подбору подарков. Почта и пароль не нужны.'; }
     form.querySelectorAll('[data-registration]').forEach(node => {
       node.hidden = !registration;
@@ -97,7 +97,7 @@ export function mountAuth(doc) {
   }
   function setMode(next) {
     mode = next; clearPasswords(); message(); render();
-    if (!provider) message('Сервис аккаунтов ещё не подключён. Обновите страницу или попробуйте позже. Подбор подарков доступен без входа.');
+    if (!provider) message('Сервис аккаунтов ещё не подключён. Обновите страницу или попробуйте позже.');
   }
   async function run(action) {
     if (busy || !provider) return;
@@ -194,7 +194,10 @@ export function mountAuth(doc) {
       throw error;
     }
   }));
-  $('#account-gifts').addEventListener('click', () => { dialog.close(); $('[data-quiz]').click(); });
+  $('#account-gifts').addEventListener('click', () => { dialog.close();
+    const retry = $('#quiz-dialog[open] [data-ai-retry]');
+    if (retry) retry.click();
+    else $('[data-quiz]').click(); });
   dialog.addEventListener('close', clearPasswords);
   render();
   return {
