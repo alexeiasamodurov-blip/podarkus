@@ -90,7 +90,16 @@ test('real questionnaire has no local gift data and submits exclusively to AI',a
   assert(!win.podarkusResults.local);
   doc.querySelector('#seller-info').click();
   assert(doc.querySelector('#seller-links').open);
-  assert.match(doc.querySelector('#seller-links').textContent,/Продавцы смогут оплатить размещение ссылок/);
+  const faq=doc.querySelector('#seller-links').textContent;
+  assert.match(faq,/Продавцы смогут оплатить размещение объявления/);
+  assert.match(faq,/реферальные ссылки/i);
+  assert.match(faq,/комиссию за покупку/);
+  assert.match(faq,/За сам переход комиссии не будет/);
+  assert.match(doc.querySelector('#plans').textContent,/реферальными ссылками/);
+  assert.match(doc.querySelector('#quiz-result').textContent,/реферальные ссылки продавцов/);
+  const target=new URL(cards[0].querySelector('a').href);
+  assert.equal(target.origin,'https://yandex.ru');
+  assert.deepEqual([...target.searchParams.keys()],['text']);
   assert.doesNotMatch(html,/createPodarkusLocal|gift_count|из базы|базой|1 537|без входа/i);
   assert.deepEqual(Object.keys(JSON.parse(doc.querySelector('#quiz-options').textContent)),['questions','exclusions']);
   let called=0;win.podarkusAi={search:async()=>{called++;}};
