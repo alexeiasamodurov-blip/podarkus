@@ -1,4 +1,4 @@
-import { GENERATE_SYSTEM, parseGenerated } from './generation.js';
+import { promptFor, parseGenerated } from './generation.js';
 import { validate, restrictionsFor } from './constraints.js';
 import { isAllowedOrigin } from './origins.js';
 export const MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -56,11 +56,26 @@ export function createHandler({ verifyToken }) {
       const refined = {...answers, interests:[answers.interests, clarification].join('. ')};
       const checks = restrictionsFor(refined);
       const prompt = {answers:{...answers,exclude_codes:checks.applied_exclusions},clarification};
-      const output = await env.AI.run(MODEL, {
-        messages:[{role:'system',content:GENERATE_SYSTEM},{role:'user',content:JSON.stringify(prompt)}],
-        max_completion_tokens:2200,temperature:0.4,chat_template_kwargs:{enable_thinking:false},response_format:{type:'json_object'}
-      });
-      return response(parseGenerated(output, refined, checks));
+      const instructions = promptFor(answers);
+      // One bounded retry for an invalid or missing box. Never publish a partial selection without one.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const system = attempt === 0 ? instructions : instructions +
+          '\nПредыдущий ответ не прошёл проверку. Сформируй заново. Обязательно заполни box, contents и packaging. Перепроверь сумму и запреты для каждого вложения. Укажи верный возраст, gift_kind и только разрешённые flags и tags.';
+        const output = await env.AI.run(MODEL, {
+          messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(prompt)}],
+          max_completion_tokens:2600,temperature:0.55,chat_template_kwargs:{enable_thinking:false},response_format:{type:'json_object'}
+        });
+        let result;
+        try { result = parseGenerated(output, refined, checks); }
+        catch (error) { if (!attempt) continue; throw error; }
+        if (result.items[0]?.box || (!result.items.length && result.ai.questions.length)) return response(result);
+        if (attempt) {
+          result.items = [];
+          Object.assign(result.ai,{count:0,summary:''});
+          result.empty_message = 'Не удалось собрать бокс с учётом бюджета и ограничений. Уточните увлечения или измените ответы и попробуйте ещё раз.';
+          return response(result);
+        }
+      }
     } catch {
       // Includes exhausted free allocation, provider outage, and malformed model output.
       return response({ error: 'ai_unavailable' }, 503);

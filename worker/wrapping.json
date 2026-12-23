@@ -1,0 +1,50 @@
+{
+  "red": {
+    "id": 1303084,
+    "author": "George Dolgikh",
+    "alt": "Красная коробка со светлым шнуром",
+    "url": "https://www.pexels.com/photo/opened-white-and-red-gift-box-1303084/"
+  },
+  "velvet": {
+    "id": 6848790,
+    "author": "cottonbro studio",
+    "alt": "Бордовая коробка с широкой светлой лентой",
+    "url": "https://www.pexels.com/photo/a-person-opening-a-present-6848790/"
+  },
+  "paper": {
+    "id": 4690384,
+    "author": "cottonbro studio",
+    "alt": "Узорная бумага, ленты и открытки",
+    "url": "https://www.pexels.com/photo/white-pink-and-yellow-floral-gift-box-4690384/"
+  },
+  "teal": {
+    "id": 33637568,
+    "author": "elena_ sher",
+    "alt": "Бирюзовая коробка с белым бантом и цветами",
+    "url": "https://www.pexels.com/photo/elegant-gift-arrangement-with-flowers-33637568/"
+  },
+  "natural": {
+    "id": 6831672,
+    "author": "Maahid Photos",
+    "alt": "Открытая крафтовая коробка с бумажным наполнителем и свечами",
+    "url": "https://www.pexels.com/photo/box-with-scented-candles-on-fabric-6831672/"
+  },
+  "kraft": {
+    "id": 6074049,
+    "author": "cottonbro studio",
+    "alt": "Светлая коробка с бежевой лентой",
+    "url": "https://www.pexels.com/photo/a-person-opening-a-present-6074049/"
+  },
+  "pink": {
+    "id": 7460112,
+    "author": "Kristina Umaeva",
+    "alt": "Коробка с прозрачным окошком, цветным наполнителем и розовой лентой",
+    "url": "https://www.pexels.com/photo/a-gift-box-with-a-pink-ribbon-7460112/"
+  },
+  "black": {
+    "id": 10757836,
+    "author": "Wendy Wei",
+    "alt": "Открытая коробка с чёрной термокружкой и крафтовым наполнителем",
+    "url": "https://www.pexels.com/photo/mug-in-box-10757836/"
+  }
+}

@@ -48,7 +48,7 @@ test('legacy mode still generates ideas without giving the model any candidates'
   const env={ALLOWED_ORIGIN:'https://site.test',FIREBASE_PROJECT_ID:'project',USER_LIMIT:{limit:async()=>({success:true})},AI:{run:async(model,input)=>{
     calls++;const payload=JSON.parse(input.messages[1].content);
     assert.deepEqual(Object.keys(payload).sort(),['answers','clarification']);assert(!('candidates' in payload));
-    return output([{...idea,price_min:0,price_max:1,title:'Самодельный конверт для рисунка'}]);
+    return {response:{box:{...idea,title:'Бокс из своих рисунков',contents:[{name:'Эскиз',price:0},{name:'Письмо',price:0}],packaging:{name:'Своя коробка',price:0}},ideas:[],questions:[]}};
   }}};
   const request=new Request('https://worker.test/recommend',{method:'POST',headers:{Origin:env.ALLOWED_ORIGIN,Authorization:'Bearer '+'a'.repeat(60),'Content-Type':'application/json'},body:JSON.stringify({mode:'ai-first',answers:{...answers,budget:1}})});
   const response=await handler(request,env), data=await response.json();

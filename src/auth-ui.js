@@ -35,13 +35,14 @@ export function mountAuth(doc) {
   const dialog = $('#auth-dialog');
   const form = $('#auth-form');
   const trigger = $('#account-button');
+  const registerTrigger = $('#register-button');
   const status = $('#auth-status');
   const fieldset = form.querySelector('fieldset');
   const fields = form.elements;
   const tabs = [...dialog.querySelectorAll('[data-auth-mode]')];
   const password = fields.namedItem('password');
   const confirmation = fields.namedItem('confirmation');
-  let provider = null, user = null, mode = 'login', busy = false;
+  let provider = null, user = null, mode = dialog.dataset.entry === 'register' ? 'register' : 'login', busy = false;
   let verifyAgainAt = 0;
   let demoActive = false;
 
@@ -61,9 +62,10 @@ export function mountAuth(doc) {
     form.hidden = Boolean(user) || demoActive;
     $('#account-profile').hidden = !user;
     $('#auth-tabs').hidden = Boolean(user) || demoActive;
+    if (registerTrigger) registerTrigger.hidden = Boolean(user) || demoActive;
     trigger.textContent = user ? 'Мой профиль' : demoActive ? 'Тестовый вход' : 'Войти';
     $('#auth-title').textContent = user ? 'Ваш профиль' : reset ? 'Вернём доступ' : registration ? 'Добро пожаловать!' : 'С возвращением!';
-    $('#auth-description').textContent = user ? 'Ваш аккаунт в Podarkus. Подберём что-нибудь особенное?' : reset ? 'Укажите email вашего аккаунта — отправим ссылку для смены пароля.' : registration ? 'Регистрация бесплатна. После создания аккаунта отправим письмо со ссылкой подтверждения почты. Цифровой код вводить не нужно.' : 'Войдите, чтобы получить идеи от ИИ. Регистрация бесплатна.';
+    $('#auth-description').textContent = user ? 'Ваш аккаунт в Podarkus. Подберём что-нибудь особенное?' : reset ? 'Укажите email вашего аккаунта — отправим ссылку для смены пароля.' : registration ? 'Создайте бесплатный аккаунт. Подбор подарков будет доступен сразу. Ссылку для подтверждения почты отправим на email.' : 'Войдите, чтобы получить идеи от ИИ. Регистрация бесплатна.';
     if (demoActive && !user) { $('#auth-title').textContent='Тестовый доступ'; $('#auth-description').textContent='Временный доступ к подбору подарков. Почта и пароль не нужны.'; }
     form.querySelectorAll('[data-registration]').forEach(node => {
       node.hidden = !registration;
@@ -77,7 +79,7 @@ export function mountAuth(doc) {
     password.autocomplete = registration ? 'new-password' : 'current-password';
     $('#password-hint').hidden = !registration;
     $('#password-visibility').hidden = reset;
-    $('#forgot-password').hidden = reset;
+    $('#forgot-password').hidden = reset || registration;
     $('#back-to-login').hidden = !reset;
     $('#auth-submit').textContent = reset ? 'Отправить ссылку' : registration ? 'Создать аккаунт' : 'Войти';
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.authMode === mode)));
@@ -107,6 +109,7 @@ export function mountAuth(doc) {
     finally { busy = false; render(); }
   }
 
+  registerTrigger?.addEventListener('click', () => { if (!busy) setMode('register'); });
   trigger.addEventListener('click', () => { if (!busy) setMode('login'); });
   doc.addEventListener('podarkus-demo-session', event => {
     demoActive = Boolean(event.detail?.active); render();

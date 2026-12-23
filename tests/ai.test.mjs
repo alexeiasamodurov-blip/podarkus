@@ -26,7 +26,7 @@ function setup(options = {}) {
       const sent = JSON.parse(input.messages[1].content.split('\n/no_think')[0]);
       assert(!Object.hasOwn(sent.answers, 'email'));
       assert(!sent.candidates);
-      return {response:{ideas:[{title:'Папка для эскизов',description:'Для рисунков',reason:'Подходит для творчества',price_min:500,price_max:1500,gift_kind:'item',tags:['art'],flags:['paper'],age_groups:['adult']}],questions:[]}};
+      return {response:{box:{title:'Бокс художника',description:'Для рисунков',reason:'Подходит для творчества',contents:[{name:'Бумага',price:400},{name:'Кисти',price:500}],packaging:{name:'Коробка',price:100},gift_kind:'item',tags:['art'],flags:['paper'],age_groups:['adult']},ideas:[],questions:[]}};
     } }
   };
   const handler = createHandler({ verifyToken: async () => { if (options.badToken) throw Error('bad token'); return { sub: 'test-user' }; } });
@@ -61,7 +61,7 @@ test('if all ideas exceed the budget there are no substitutes',async()=>{
   const f=setup(),response=await f.run({body:JSON.stringify({answers:{...answers,budget:1}})});
   const result=await response.json();
   assert.equal(response.status,200);assert.deepEqual(result.items,[]);assert.equal(result.ai.count,0);
-  assert(result.empty_message);assert.equal(f.calls(),1);
+  assert(result.empty_message);assert.equal(f.calls(),2);
 });
 test('Firebase token checks signature, issuer, audience, expiry and issue time', async () => {
   const { privateKey, publicKey } = await generateKeyPair('RS256');

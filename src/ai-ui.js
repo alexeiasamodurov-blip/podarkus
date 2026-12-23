@@ -5,7 +5,7 @@ const notices = {
   timeout:'ИИ не успел ответить. Попробуйте ещё раз.',
   invalid:'Проверьте ответы анкеты и повторите запрос.'
 };
-export function mountAi({ doc, endpoint, getToken, showResults, fetcher = fetch, timeoutMs = 45000 }) {
+export function mountAi({ doc, endpoint, getToken, showResults, fetcher = fetch, timeoutMs = 75000 }) {
   let active = null, sequence = 0;
   const quiz = doc.querySelector('#quiz-dialog'), root = doc.querySelector('#quiz-result');
   function node(tag, className, text) {
@@ -34,7 +34,10 @@ export function mountAi({ doc, endpoint, getToken, showResults, fetcher = fetch,
     const panel=node('section','ai-panel');
     panel.setAttribute('role','status');
     panel.append(node('p','ai-status',notices[reason]));
-    if(login) panel.append(action('Войти или зарегистрироваться',()=>doc.querySelector('#account-button')?.click()));
+    if(login) {
+      panel.append(action('Войти',()=>doc.querySelector('#account-button')?.click()));
+      panel.append(action('Зарегистрироваться',()=>doc.querySelector('#register-button')?.click(),true));
+    }
     const retry=action(login?'Подобрать с ИИ':'Попробовать снова',()=>void search(answers,clarification),login);
     retry.dataset.aiRetry='';
     panel.append(retry,action('Изменить ответы',edit,true));
@@ -47,7 +50,7 @@ export function mountAi({ doc, endpoint, getToken, showResults, fetcher = fetch,
     const loading = node('section','ai-panel ai-loading');
     loading.setAttribute('aria-label','Подбор с ИИ');
     loading.append(node('div','eyebrow','PODARKUS · ИИ-ПОДБОР'),node('h3','','Ищем подарок с характером'),
-      node('p','','ИИ изучает ваши ответы и придумывает идеи. Обычно это занимает до 45 секунд.'));
+      node('p','','ИИ собирает бокс, считает стоимость вместе с упаковкой и подбирает другие идеи. Это может занять около минуты.'));
     const status = node('p','ai-status','Подключаем ИИ…'); status.setAttribute('role','status'); loading.append(status);
     loading.append(action('Изменить ответы',edit,true)); root.append(loading);
     let timedOut = false;
